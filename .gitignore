@@ -1,0 +1,6 @@
+fuentes_locales/
+.claude/
+CLAUDE.md
+__pycache__/
+.DS_Store
+._*

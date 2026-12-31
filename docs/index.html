@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El hundimiento del Castillo Olite. Cartagena, marzo de 1939</title>
+<meta name="description" content="Recreación histórica animada, sobre un mapa de 1945, del hundimiento del Castillo Olite el 7 de marzo de 1939 y de lo que pasó antes y después en Cartagena. Con fuentes.">
+<meta property="og:title" content="El hundimiento del Castillo Olite">
+<meta property="og:description" content="Recreación histórica animada sobre un mapa de 1945. Cartagena, marzo de 1939.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://coforfe.github.io/castillo-olite-1939/img/vista.jpg">
+<meta name="theme-color" content="#16212C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2316212C'/%3E%3Cpath d='M4 18h24l-4 7H8zM10 18V7m11 11V5M7 10h6m5-2h6' fill='%23E3A83B' stroke='%23E3A83B' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+<section id="sala" class="portada" aria-label="Recreación animada">
+  <div class="marco">
+    <canvas id="mapa" role="img" aria-label="Mapa animado de los hechos. El visor contiguo cuenta en texto lo que ocurre en cada escena."></canvas>
+    <div class="portada-hoja">
+      <h1>El hundimiento <span>del Castillo Olite</span></h1>
+      <p>El 7 de marzo de 1939, con la guerra civil a punto de acabar, un cañón de costa hundió frente a Cartagena un barco con unos dos mil soldados franquistas a bordo. Murieron más de mil doscientos.</p>
+      <p>Esta recreación reconstruye sobre un mapa de 1945 los días que llevaron al hundimiento y lo que vivió después la ciudad.</p>
+      <button class="grande" id="empezar" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg><span>Ver la recreación, <span id="dura">9 minutos</span></span></button>
+    </div>
+    <div class="fin-hoja">
+      <h2>Veinticinco días después terminó la guerra</h2>
+      <p>Más abajo están las fuentes, los puntos en que no se ponen de acuerdo y lo que en esta recreación es documento o es reconstrucción.</p>
+      <button class="grande" id="otra" type="button">Volver a verla</button>
+      <a href="#documentacion">Ir a la documentación</a>
+    </div>
+  </div>
+  <aside aria-label="Visor de comentarios">
+    <div id="visor-cuerpo" tabindex="0">
+      <p id="v-num"></p>
+      <div class="cuando"><p id="v-fecha"></p><span id="v-reloj" title="Hora aproximada"></span></div>
+      <h2 id="v-titulo"></h2>
+      <figure id="v-foto" hidden><img alt=""><figcaption></figcaption></figure>
+      <div id="v-victimas" hidden>
+        <canvas id="v-puntos" role="img" aria-label="2.112 puntos, uno por embarcado: 1.476 muertos, 342 heridos y 294 prisioneros"></canvas>
+        <ul><li><i style="background:#F2EDE1"></i>1.476 muertos</li><li><i style="background:#E3A83B"></i>342 heridos</li><li><i style="border:1.5px solid #9FB2C4"></i>294 prisioneros</li></ul>
+        <small>Cada punto es una persona, con el recuento de Pérez Adán (2.112 embarcados).</small>
+      </div>
+      <p id="v-texto"></p>
+      <div id="v-nota" hidden><h3>Las fuentes no coinciden</h3><p></p></div>
+      <div id="v-fuentes" aria-label="Fuentes de esta escena"></div>
+    </div>
+    <div class="control"><h3>Quién controla cada punto</h3><ul id="tablero"></ul></div>
+  </aside>
+  <footer class="mandos">
+    <div class="botones">
+      <button id="antes" type="button" aria-label="Escena anterior"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h2.4v14H4zM17 3v14L7.500 10z"/></svg></button>
+      <button id="jugar" type="button" aria-label="Reproducir"><svg class="pl" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.500l12 7.500-12 7.500z"/></svg><svg class="ii" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+      <button id="luego" type="button" aria-label="Escena siguiente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.600 3H16v14h-2.400zM3 3l9.500 7L3 17z"/></svg></button>
+      <span id="tiempo"></span>
+    </div>
+    <div class="linea"><div class="pista"><input id="barra" type="range" min="0" step="0.1" value="0" aria-label="Posición en la recreación"><div id="marcas"></div><div id="globo" hidden></div></div><div id="actos"></div></div>
+    <div class="botones">
+      <button id="vel" type="button" aria-label="Velocidad">1×</button>
+      <button id="voz" type="button" aria-pressed="false" aria-label="Narración en voz alta"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7v6h4l5 4V3L6 7zM13 6.500v7a4 4 0 000-7zM13 2.500v2a6 6 0 010 11v2a8 8 0 000-15z"/></svg><span class="rotu">Voz</span></button>
+      <button id="pantalla" type="button" aria-label="Pantalla completa"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v2H4v4H2zM12 2h6v6h-2V4h-4zM2 12h2v4h4v2H2zM16 12h2v6h-6v-2h4z"/></svg></button>
+    </div>
+  </footer>
+</section>
+
+<article class="hoja" id="documentacion">
+  <h2>Qué es documento y qué es reconstrucción</h2>
+  <p>Los hechos, los nombres, las horas y las cifras proceden de las fuentes citadas en cada escena. El relato se apoya sobre todo en dos estudios: la ponencia de Luis Miguel Pérez Adán (2006), autor del libro de referencia sobre el hundimiento, y el artículo de Juan Antonio Gómez Vizcaíno en la <i>Revista de Historia Naval</i> (2009). Para los últimos días de la guerra en la ciudad se sigue a Pedro María Egea Bruno (2016).</p>
+  <p>Los movimientos del mapa son una reconstrucción. Se conocen las horas de salida de Castellón y algunos puntos de paso; el rumbo entre ellos está dibujado de forma aproximada. También son aproximados la maniobra del Olite en la bocana, el lugar exacto del pecio, el recorrido de las tropas por tierra y la ruta de la flota hasta Bizerta. El tamaño de los barcos está exagerado para que se vean.</p>
+  <p>El mapa de la bahía es la primera edición de la hoja de Cartagena del Mapa Topográfico Nacional, publicada en 1945; en los planos más amplios se ven también las hojas contiguas. Se eligió porque muestra el pueblo y el islote de Escombreras antes de las obras portuarias que cambiaron la costa.</p>
+  <p>El barco figura en las fuentes como «Castillo Olite» y como «Castillo de Olite». Aquí se usa la primera forma, la de los dos estudios principales.</p>
+
+  <h2>Donde las fuentes no coinciden</h2>
+  <div class="rejilla"><table>
+    <caption>Recuento de embarcados y víctimas</caption>
+    <thead><tr><th scope="col">Fuente</th><th scope="col">Embarcados</th><th scope="col">Muertos</th><th scope="col">Supervivientes</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Pérez Adán 2006</th><td>2.112</td><td>1.476</td><td>636</td></tr>
+      <tr><th scope="row">Gómez Vizcaíno 2009</th><td>1.923</td><td>1.223</td><td>700</td></tr>
+      <tr><th scope="row">Ayuntamiento de Cartagena, 22 de junio de 1939</th><td>sin dato</td><td>1.200</td><td>702</td></tr>
+    </tbody>
+  </table></div>
+  <p>Los 636 supervivientes de Pérez Adán son 342 heridos y 294 prisioneros. La cifra del Ayuntamiento procede del libro de actas y la da a conocer Gómez Vizcaíno (p. 85).</p>
+  <div class="rejilla"><table>
+    <caption>Otros puntos en discusión</caption>
+    <thead><tr><th scope="col">Cuestión</th><th scope="col">Versiones</th><th scope="col">Qué se muestra</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Hora del hundimiento</th><td class="prosa">Las 11:00 en los dos estudios. Hay testigos que hablan de las 10:00 y de las 12:00 o 12:30.</td><td class="prosa">Hacia las 11:00.</td></tr>
+      <tr><th scope="row">Disparos de La Parajola</th><td class="prosa">Dos (Pérez Adán y el telemetrista Juárez Montegrifo) o tres (Gómez Vizcaíno).</td><td class="prosa">Dos, con aviso en el visor.</td></tr>
+      <tr><th scope="row">Primer cañonazo, desde la bocana</th><td class="prosa">San Leandro, faro de Navidad o La Curra.</td><td class="prosa">San Leandro.</td></tr>
+      <tr><th scope="row">Radio del barco</th><td class="prosa">Averiada (Pérez Adán) o inexistente (Gómez Vizcaíno).</td><td class="prosa">«No funciona».</td></tr>
+      <tr><th scope="row">Entrada de la Brigada 206</th><td class="prosa">Tarde del 5 de marzo o mañana del 6.</td><td class="prosa">Tarde del 5.</td></tr>
+      <tr><th scope="row">Causa de la explosión</th><td class="prosa">Impacto en la cubierta donde iban las municiones, en la bodega de municiones o en el puente.</td><td class="prosa">«La zona donde van las municiones».</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Referencias</h2>
+  <p>Consultadas el 31 de diciembre de 2026. Las cuatro primeras se han leído en su texto íntegro o en la parte que trata estos hechos.</p>
+  <ul class="refs">
+    <li id="f-PA"><b>Pérez Adán, Luis Miguel (2006).</b> «La expedición sobre Cartagena y el hundimiento del Castillo Olite – Marzo de 1939». Congreso Internacional La Guerra Civil Española, Madrid, 27-29 de noviembre de 2006. <a href="https://dialnet.unirioja.es/servlet/articulo?codigo=2571058">Ficha en Dialnet</a> · <a href="https://web.archive.org/web/2010/http://www.secc.es/media/docs/5_2_LM_PerezAdan.pdf">PDF en Internet Archive</a><span>El barco, los embarcados, la batería, la expedición, el hundimiento y la búsqueda posterior.</span></li>
+    <li id="f-GV"><b>Gómez Vizcaíno, Juan Antonio (2009).</b> «Los acontecimientos de marzo de 1939 en Cartagena. El hundimiento del buque Castillo Olite, la mayor tragedia naval de la Guerra Civil». <i>Revista de Historia Naval</i>, 106, pp. 73-86. <a href="https://dialnet.unirioja.es/servlet/articulo?codigo=3106198">Ficha en Dialnet</a> · <a href="https://armada.defensa.gob.es/archivo/mardigitalrevistas/rhn/2009/2009106.pdf">PDF del número</a><span>La sublevación, las horas de salida de los barcos, los testimonios, el rescate y los enterramientos.</span></li>
+    <li id="f-EB"><b>Egea Bruno, Pedro María (2016).</b> «El final de la guerra civil: Cartagena, marzo de 1939». <i>Hispania Nova</i>, 14, pp. 139-164. <a href="https://e-revistas.uc3m.es/index.php/HISPNOV/en/article/download/2968/1673/">PDF</a><span>El mando de Pérez Salas, las salidas al exilio, el papel de los supervivientes del Olite y la ocupación.</span></li>
+    <li id="f-GA"><b>Gutiérrez Aroca, Juan Bautista (2023).</b> «La tragedia naval del “Castillo de Olite”: la Cruz Roja estuvo allí». <i>Arte, Arqueología e Historia</i>, 30, pp. 201-210. <a href="https://www.artearqueohistoria.com/spip/IMG/pdf/-278.pdf">PDF</a><span>El auxilio a los náufragos en Escombreras, con documentos familiares.</span></li>
+    <li id="f-ED"><b>Ibarra Bastida, José (2025).</b> «El hundimiento del Castillo Olite en aguas de Cartagena: la mayor tragedia naval de la Guerra Civil española». <i>elDiario.es</i>, 21 de marzo de 2025. <a href="https://www.eldiario.es/murcia/cultura/hundimiento-castillo-olite-aguas-cartagena-mayor-tragedia-naval-guerra-civil-espanola_1_12151280.html">Artículo</a><span>La segunda edición del libro de Pérez Adán, el destino de los dos capitanes, los monumentos y la lista de 2015.</span></li>
+    <li id="f-BC"><b>Baterías de Costa y Antiaéreas de Cartagena (2016).</b> «La Parajola, C-3». Blog, 19 de abril de 2016. <a href="https://bateriascostacartagena.blogspot.com/2016/04/la-parajola-c-3.html">Entrada</a><span>Horas de la toma de la batería y del duelo artillero, testimonio del telemetrista, fusilamiento de Martínez Pallarés y exilio de Guirao. Es una fuente divulgativa que cita el libro de Pérez Adán.</span></li>
+    <li id="f-WS"><b>Wikipedia.</b> <a href="https://es.wikipedia.org/wiki/Sublevaci%C3%B3n_de_Cartagena_(1939)">«Sublevación de Cartagena (1939)»</a> y <a href="https://es.wikipedia.org/wiki/Castillo_de_Olite_(1938)">«Castillo de Olite (1938)»</a><span>Horas del bombardeo y del ultimátum, prisioneros y viaje de la flota. Remite a Bahamonde y Cervera (1999), Viñas y Hernández Sánchez (2009), Alpert (1987) y Thomas; esas obras no se han consultado directamente.</span></li>
+    <li id="f-FA"><b>Ayuntamiento de Fuente Álamo de Murcia.</b> <a href="https://ayto-fuentealamo.es/turismo/castillo-de-olite/">«Castillo de Olite. Historia de un naufragio»</a><span>Versión local del primer disparo.</span></li>
+    <li id="f-FO"><b>Foro Marinos Mercantes (Webmar).</b> <a href="https://www.webmar.com/foros/viewtopic.php?t=18080">«Castillo Olite»</a><span>Situación del pecio a levante del islote y obras del dique que lo cubrieron. Es un foro: su fiabilidad es menor.</span></li>
+    <li id="f-IGN"><b>Instituto Geográfico Nacional.</b> Mapa Topográfico Nacional 1:50.000, hoja 977, Cartagena, 1.ª edición, 1945. <a href="https://www.ign.es/wms/primera-edicion-mtn?service=WMS&amp;request=GetCapabilities">Servicio WMS</a>. CC BY 4.0 ign.es<span>Mapa base de la bahía y de los alrededores.</span></li>
+  </ul>
+  <p>Para saber más: Luis Miguel Pérez Adán, <i>El hundimiento del Castillo Olite</i> (Áglaya, Cartagena, 2004; 2.ª edición, 2024). No se ha podido consultar para esta recreación.</p>
+
+  <h2>Créditos</h2>
+  <p>Costa del Mediterráneo: Natural Earth, dominio público. Situación de baterías, castillos y puerto actual: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, ODbL. Fotografía del Zaandijk: autor desconocido, dominio público, <a href="https://commons.wikimedia.org/wiki/File:Buque_de_carga_%22Zaandijk%22_con_bandera_holandesa.jpg">Wikimedia Commons</a>. Fotografía de los restos: P4K1T0, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Restos_del_pecio_del_Castillo_de_Olite_(20221102_123332).jpg">Wikimedia Commons</a>, reducida. Tipografías Besley, Libre Franklin y Old Standard, licencia OFL.</p>
+</article>
+</main>
+<div class="pie"><p>Recreación realizada con ayuda de inteligencia artificial (Claude) a partir de las fuentes citadas. No la ha revisado ningún historiador. Código y datos en <a href="https://github.com/coforfe/castillo-olite-1939">GitHub</a>.</p></div>
+<script src="mapa-datos.js"></script>
+<script src="guion.js"></script>
+<script src="animacion.js"></script>
+</body>
+</html>
