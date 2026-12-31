@@ -242,7 +242,7 @@ $("#antes").onclick = () => paso(-1); $("#luego").onclick = () => paso(1); barra
 $("#vel").onclick = () => { vel = vel === 1 ? 1.5 : vel === 1.5 ? 2 : 1; $("#vel").textContent = String(vel).replace(".", ",") + "×"; };
 function miraVoces() { // sin voz en español se ofrece solo la versión de lectura
   const l = hayVoz || "speechSynthesis" in window ? speechSynthesis.getVoices() : []; hayVoz = "speechSynthesis" in window && (!l.length || l.some(x => x.lang.startsWith("es")));
-  $("#voz").hidden = $("#muda").hidden = !hayVoz; $("#rotulo").textContent = hayVoz ? "Ver y escuchar" : "Ver la recreación"; }
+  $("#voz").hidden = $("#muda").hidden = !hayVoz; const dur = ESCENAS.reduce((a, e) => a + e.dur / (hayVoz ? voz.ritmo(e) : 1), 0); $("#dura").textContent = `${Math.round(dur / 60)} minutos`; $("#rotulo").textContent = hayVoz ? "Ver y escuchar" : "Ver la recreación"; }
 miraVoces(); if (hayVoz) speechSynthesis.addEventListener?.("voiceschanged", miraVoces);
 $("#voz").onclick = () => { voz.pon(!voz.on); if (voz.on && marcha) { voz.escena = -1; voz.sigue(escenaEn(v)); } else voz.calla(); };
 if (document.fullscreenEnabled) $("#pantalla").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("#sala").requestFullscreen(); else $("#pantalla").hidden = true;
@@ -254,7 +254,6 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && mar
 const actos = ESCENAS.filter(e => e.acto); $("#actos").replaceChildren(...actos.map((e, i) => { const fin = actos[i + 1]?.v0 ?? TOTAL, b = document.createElement("button"); b.type = "button"; b.style.flexGrow = fin - e.v0; b.textContent = e.acto; b.title = e.acto; b.onclick = () => salta(e.v0); return b; }));
 $("#marcas").replaceChildren(...ESCENAS.slice(1).map(e => { const i = document.createElement("i"); i.style.left = e.v0 / TOTAL * 100 + "%"; if (e.acto) i.className = "acto"; return i; }));
 const globo = $("#globo"); barra.addEventListener("pointermove", ev => { const r = barra.getBoundingClientRect(), f = lim((ev.clientX - r.left) / r.width), e = escenaEn(f * TOTAL - .001); globo.textContent = e.t; globo.style.left = lim(f * r.width, 80, r.width - 80) + "px"; globo.hidden = false; }); barra.addEventListener("pointerleave", () => globo.hidden = true);
-$("#dura").textContent = `${Math.round(TOTAL / 60)} minutos`;
 function mide() { const r = lienzo.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr); pinta(); }
 new ResizeObserver(mide).observe(lienzo); document.fonts.ready.then(() => pinta());
 const q = new URLSearchParams(location.search).get("escena"); mide(); estado(); if (q) { const e = ESCENAS[lim(parseInt(q) - 1, 0, ESCENAS.length - 1)]; salta(e.v0 + lim(+(new URLSearchParams(location.search).get("s") || 0), 0, e.dur - .01)); }
