@@ -15,6 +15,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 h1{font:700 clamp(2rem,4.6vw,4.1rem)/1.06 Besley,serif;margin:0;letter-spacing:-.015em}h1 span{display:block}
 .portada-hoja p,.fin-hoja p{margin:0;max-width:52ch;font-size:clamp(1rem,1.3vw,1.16rem);color:#DCE4EA}
 .grande{background:var(--papel);color:var(--tinta);font-weight:700;padding:14px 24px;border-radius:4px;display:inline-flex;gap:12px;align-items:center}.grande:hover{background:#fff}
+.segundo{color:var(--papel);text-decoration:underline;text-underline-offset:4px;padding:8px 2px;min-height:40px}.segundo:hover{color:#fff}
 .grande svg{width:16px;height:16px;fill:currentColor}.fin-hoja h2{font:700 clamp(1.6rem,3vw,2.6rem)/1.15 Besley,serif;margin:0;max-width:22ch;text-wrap:balance}.fin-hoja a{color:var(--papel)}
 aside{display:flex;flex-direction:column;min-height:0;background:var(--mesa);border-left:1px solid var(--linea)}
 #visor-cuerpo{flex:1;min-height:0;overflow:auto;padding:24px 26px 18px}
@@ -32,7 +33,7 @@ aside{display:flex;flex-direction:column;min-height:0;background:var(--mesa);bor
 @media (prefers-reduced-motion:no-preference){#tablero .cambia b{animation:aviso 1.5s ease-out}@keyframes aviso{0%,40%{background:rgba(242,237,225,.24)}100%{background:transparent}}}
 footer.mandos{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:10px 20px 12px;background:var(--noche);border-top:1px solid var(--linea)}
 .botones{display:flex;align-items:center;gap:4px}.botones button{min-width:42px;height:42px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;font-size:.88rem;font-weight:600}.botones button:hover{background:#2A3B4C}.botones svg{width:20px;height:20px;fill:currentColor}
-#jugar{background:var(--papel);color:var(--tinta);width:48px}#jugar:hover{background:#fff}#jugar .ii,.en-marcha #jugar .pl{display:none}.en-marcha #jugar .ii{display:block}#voz[aria-pressed=true]{background:var(--sub);color:var(--tinta)}
+#jugar{background:var(--papel);color:var(--tinta);width:48px}#jugar:hover{background:#fff}#jugar .ii,.en-marcha #jugar .pl{display:none}.en-marcha #jugar .ii{display:block}#voz[aria-pressed=false] svg{opacity:.55}#voz .rotu{white-space:nowrap}#voz[aria-pressed=true]{background:var(--sub);color:var(--tinta)}
 #tiempo{font-size:.86rem;font-variant-numeric:tabular-nums;color:var(--tenue);margin-left:8px;white-space:nowrap}
 .linea{position:relative}.pista{position:relative;height:20px}#barra{appearance:none;-webkit-appearance:none;width:100%;height:20px;margin:0;background:none;display:block;cursor:pointer;position:relative;z-index:1}
 #barra::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--papel) var(--p,0%),#40566B var(--p,0%))}#barra::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--papel) var(--p,0%),#40566B var(--p,0%))}

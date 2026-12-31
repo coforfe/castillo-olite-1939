@@ -2,7 +2,7 @@
 
 [Versión en español](README.es.md)
 
-**[Watch the reconstruction](https://coforfe.github.io/castillo-olite-1939/)** (9 minutes, in Spanish)
+**[Watch the reconstruction](https://coforfe.github.io/castillo-olite-1939/)** (9 minutes, in Spanish, with spoken narration)
 
 [![The order to fire: the Castillo Olite in front of La Parajola battery](docs/img/vista.jpg)](https://coforfe.github.io/castillo-olite-1939/)
 

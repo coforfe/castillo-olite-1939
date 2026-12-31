@@ -2,7 +2,7 @@
 
 [English version](README.md)
 
-**[Ver la recreación](https://coforfe.github.io/castillo-olite-1939/)** (9 minutos, en español)
+**[Ver la recreación](https://coforfe.github.io/castillo-olite-1939/)** (9 minutos, en español, con narración en voz alta)
 
 [![La orden de fuego: el Castillo Olite ante la batería de La Parajola](docs/img/vista.jpg)](https://coforfe.github.io/castillo-olite-1939/)
 

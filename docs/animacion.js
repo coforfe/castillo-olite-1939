@@ -195,7 +195,7 @@ function visor(e, h, f) {
     $("#v-nota").hidden = !e.n; $("#v-nota h3").textContent = e.nt || "Las fuentes no coinciden"; $("#sala").classList.toggle("sin-tablero", !!(e.img || e.victimas)); tocado = false; $("#v-nota p").textContent = e.n || ""; $("#v-foto").hidden = !e.img; if (e.img) { $("#v-foto img").src = e.img[0]; $("#v-foto img").alt = e.img[1].split(".")[0]; $("#v-foto figcaption").textContent = e.img[1]; }
     $("#v-victimas").hidden = !e.victimas; $("#v-reloj").hidden = !e.reloj;
     $("#v-fuentes").replaceChildren(...e.f.map(([k, p]) => { const a = document.createElement("a"); a.href = "#f-" + k; a.textContent = FUENTES[k].corto + (p ? `, p. ${p}` : ""); a.onclick = () => para(); return a; }));
-    $("#visor-cuerpo").scrollTop = 0; if (voz.on && marcha) voz.di(e);
+    $("#visor-cuerpo").scrollTop = 0; if (voz.on && marcha) voz.sigue(e);
   }
   if (marcha && !tocado) { const c = $("#visor-cuerpo"), m = c.scrollHeight - c.clientHeight; if (m > 6) c.scrollTop = m * rampa(.35, .85, f); } // si el texto no cabe, avanza solo
   if (e.reloj) { const m = Math.floor(((h % 86400) + 86400) % 86400 / 300) * 5, t = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; if ($("#v-reloj").textContent !== t) $("#v-reloj").textContent = t; }
@@ -210,25 +210,41 @@ function puntos(f) { // un punto por persona embarcada, con el recuento de Pére
 }
 
 /* ---------- Voz ---------- */
-const voz = { on: false, hablando: false, turno: 0,
+const voz = { on: false, hablando: false, turno: 0, escena: -1, frase: 0, espera: 0,
   elige() { const l = speechSynthesis.getVoices().filter(x => x.lang.startsWith("es")); return l.find(x => x.lang === "es-ES" && x.localService) || l.find(x => x.lang === "es-ES") || l[0]; },
-  di(e) { this.calla(); const id = this.turno, fr = [e.t + ".", ...e.x.match(/[^.?!:]+[.?!:]+/g)], vv = this.elige(); this.hablando = true; fr.forEach((t, i) => { const s = new SpeechSynthesisUtterance(t.trim()); s.lang = "es-ES"; if (vv) s.voice = vv; s.rate = lim(.98 * Math.sqrt(vel), .9, 1.4); if (i === fr.length - 1) s.onend = s.onerror = () => { if (id === this.turno) this.hablando = false; }; speechSynthesis.speak(s); }); },
-  calla() { this.turno++; this.hablando = false; if ("speechSynthesis" in window) speechSynthesis.cancel(); } };
+  // el punto o los dos puntos solo cortan si les sigue un espacio: «1.476» y «11:00» se leen enteros
+  frases(e) { const t = `${e.t}${/[.?!]$/.test(e.t) ? "" : "."} ${e.x}${e.n ? ` ${e.nt || "Las fuentes no coinciden"}. ${e.n}` : ""}`; return t.match(/.+?[.?!:;]+(?=\s|$)/g).map(f => f.trim()); },
+  tono: () => lim(.98 * Math.sqrt(vel), .9, 1.4),
+  ritmo(e) { const pal = this.frases(e).join(" ").split(/\s+/).length; return Math.min(1, e.dur / vel / (pal / (2.9 * this.tono()) + 1.5)); }, // la imagen se acompasa a la lectura
+  di(e, desde = 0) {
+    this.calla(); const id = this.turno, fr = this.frases(e), vv = this.elige(); this.escena = e.i; this.hablando = true; this.espera = 0;
+    fr.slice(desde).forEach((t, k, a) => { const s = new SpeechSynthesisUtterance(t); s.lang = vv ? vv.lang : "es-ES"; if (vv) s.voice = vv; s.rate = this.tono(); s.onstart = () => { if (id === this.turno) this.frase = desde + k; };
+      if (k === a.length - 1) s.onend = s.onerror = () => { if (id === this.turno) { this.hablando = false; this.frase = fr.length; } }; speechSynthesis.speak(s); });
+  },
+  sigue(e) { const fr = this.frases(e); if (this.escena !== e.i) { const f = (v - e.v0) / e.dur, tot = fr.join("").length; let n = 0, k = 0; while (k < fr.length - 1 && (n + fr[k].length) / tot <= f) n += fr[k++].length; this.frase = k; } if (this.frase < fr.length) this.di(e, this.frase); }, // retoma la frase en que se quedó
+  calla() { this.turno++; this.hablando = false; if ("speechSynthesis" in window) speechSynthesis.cancel(); },
+  pon(x) { this.on = x; $("#voz").setAttribute("aria-pressed", x); $("#voz .rotu").textContent = x ? "Voz activada" : "Activar voz"; } };
 
 /* ---------- Reproducción ---------- */
 let marcha = false, ultimo = 0, vel = 1, dpr = 1;
 const min = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const barra = $("#barra"); barra.max = TOTAL.toFixed(1);
 function estado() { barra.value = v; barra.style.setProperty("--p", v / TOTAL * 100 + "%"); $("#tiempo").textContent = `${min(v)} / ${min(TOTAL)}`; barra.setAttribute("aria-valuetext", escenaEn(v).t); }
-function cuadro(t) { if (!marcha) return; const d = Math.min(.1, (t - ultimo) / 1000) * vel; ultimo = t; const e = escenaEn(v), fin = e.v0 + e.dur; let n = v + d; if (voz.on && voz.hablando && n >= fin - .05) n = Math.min(v, fin - .05); v = Math.min(TOTAL - .001, n); pinta(); estado(); if (v >= TOTAL - .01 && !voz.hablando) { para(); $("#sala").classList.add("fin"); pinta(); return; } requestAnimationFrame(cuadro); }
-function arranca() { if (v >= TOTAL - .05) v = 0; $("#sala").classList.remove("portada", "fin"); marcha = true; ultimo = performance.now(); $("#jugar").setAttribute("aria-label", "Pausar"); document.body.classList.add("en-marcha"); if (voz.on) voz.di(escenaEn(v)); requestAnimationFrame(cuadro); }
+function cuadro(t) { if (!marcha) return; const d = lim((t - ultimo) / 1000, 0, .1), e = escenaEn(v), fin = e.v0 + e.dur; ultimo = t; let n = v + d * vel * (voz.on && voz.hablando ? voz.ritmo(e) : 1); if (voz.on && voz.hablando && n >= fin - .05) { voz.espera += d; if (voz.espera > 25 || (voz.espera > 1 && !speechSynthesis.speaking)) voz.hablando = false; n = Math.max(v, fin - .05); } // si el navegador no avisa del final, no se queda parado
+  v = Math.min(TOTAL - .001, n); pinta(); estado(); if (v >= TOTAL - .01 && !voz.hablando) { para(); $("#sala").classList.add("fin"); pinta(); return; } requestAnimationFrame(cuadro); }
+function arranca() { if (v >= TOTAL - .05) v = 0; $("#sala").classList.remove("portada", "fin"); marcha = true; ultimo = performance.now(); $("#jugar").setAttribute("aria-label", "Pausar"); document.body.classList.add("en-marcha"); if (voz.on) voz.sigue(escenaEn(v)); requestAnimationFrame(cuadro); }
 function para() { marcha = false; $("#jugar").setAttribute("aria-label", "Reproducir"); document.body.classList.remove("en-marcha"); voz.calla(); }
-function salta(x) { v = lim(x, 0, TOTAL - .001); $("#sala").classList.remove("portada", "fin"); if (voz.on) voz.calla(); const antes = puesta; pinta(); estado(); if (voz.on && marcha && antes === puesta) voz.di(escenaEn(v)); }
+function salta(x) { v = lim(x, 0, TOTAL - .001); $("#sala").classList.remove("portada", "fin"); voz.calla(); voz.escena = -1; const antes = puesta; pinta(); estado(); if (voz.on && marcha && antes === puesta) voz.sigue(escenaEn(v)); }
+let hayVoz = "speechSynthesis" in window;
 const paso = d => { const e = escenaEn(v); salta(ESCENAS[lim(e.i + (d < 0 && v - e.v0 > 2.5 ? 0 : d), 0, ESCENAS.length - 1)].v0); };
-$("#jugar").onclick = () => marcha ? para() : arranca(); $("#empezar").onclick = () => { v = 0; arranca(); }; $("#otra").onclick = () => { v = 0; arranca(); };
+$("#jugar").onclick = () => marcha ? para() : arranca(); const desdeCero = () => { v = 0; voz.escena = -1; voz.frase = 0; arranca(); }; $("#empezar").onclick = () => { voz.pon(hayVoz); desdeCero(); }; $("#muda").onclick = () => { voz.pon(false); desdeCero(); }; $("#otra").onclick = desdeCero;
 $("#antes").onclick = () => paso(-1); $("#luego").onclick = () => paso(1); barra.oninput = () => salta(+barra.value);
 $("#vel").onclick = () => { vel = vel === 1 ? 1.5 : vel === 1.5 ? 2 : 1; $("#vel").textContent = String(vel).replace(".", ",") + "×"; };
-if ("speechSynthesis" in window) { speechSynthesis.getVoices(); $("#voz").onclick = () => { voz.on = !voz.on; $("#voz").setAttribute("aria-pressed", voz.on); voz.on && marcha ? voz.di(escenaEn(v)) : voz.calla(); }; } else $("#voz").hidden = true;
+function miraVoces() { // sin voz en español se ofrece solo la versión de lectura
+  const l = hayVoz || "speechSynthesis" in window ? speechSynthesis.getVoices() : []; hayVoz = "speechSynthesis" in window && (!l.length || l.some(x => x.lang.startsWith("es")));
+  $("#voz").hidden = $("#muda").hidden = !hayVoz; $("#rotulo").textContent = hayVoz ? "Ver y escuchar" : "Ver la recreación"; }
+miraVoces(); if (hayVoz) speechSynthesis.addEventListener?.("voiceschanged", miraVoces);
+$("#voz").onclick = () => { voz.pon(!voz.on); if (voz.on && marcha) { voz.escena = -1; voz.sigue(escenaEn(v)); } else voz.calla(); };
 if (document.fullscreenEnabled) $("#pantalla").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("#sala").requestFullscreen(); else $("#pantalla").hidden = true;
 lienzo.onclick = () => { if (!$("#sala").classList.contains("portada")) marcha ? para() : arranca(); };
 addEventListener("keydown", ev => { if (ev.target.closest("a,select,input:not([type=range])") || ev.metaKey || ev.ctrlKey || ev.altKey) return; if (ev.key === " " && !ev.target.closest("button") && scrollY < innerHeight / 2) { ev.preventDefault(); marcha ? para() : arranca(); } else if (ev.key === "ArrowRight") { ev.preventDefault(); paso(1); } else if (ev.key === "ArrowLeft") { ev.preventDefault(); paso(-1); } });
